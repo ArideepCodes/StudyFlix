@@ -1,1 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDYFLIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0a;--bg2:#141414;--bg3:#1a1a1a;--bg4:#222;
+--text:#f0f0f0;--text2:#b3b3b3;--text3:#808080;
+--accent:#e50914;--accent-h:#f40612;
+--border:rgba(255,255,255,.07);--glass:rgba(10,10,10,.88);
+--shadow:0 8px 32px rgba(0,0,0,.5);--radius:12px;
+--font-logo:'Bebas Neue',sans-serif;--font-head:'Outfit',sans-serif;--font-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#333 transparent}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--font-body);cursor:pointer;border:none;outline:none;background:none;color:var(--text)}
+input{font-family:var(--font-body);outline:none;border:none;background:none;color:var(--text)}
 
+#loading-screen{position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#loading-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-logo{font-family:var(--font-logo);font-size:72px;color:var(--accent);letter-spacing:6px;animation:logoPulse 1.5s ease-in-out infinite}
+.loader-bar{width:200px;height:3px;background:#222;border-radius:2px;margin-top:24px;overflow:hidden}
+.loader-bar-inner{width:0;height:100%;background:var(--accent);border-radius:2px;animation:loadBar 1.8s ease-in-out forwards}
+@keyframes logoPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.02)}}
+@keyframes loadBar{0%{width:0}60%{width:70%}100%{width:100%}}
+
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 48px;height:68px;display:flex;align-items:center;gap:28px;transition:background .4s,backdrop-filter .4s}
+#navbar.scrolled{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--font-logo);font-size:36px;color:var(--accent);letter-spacing:3px;flex-shrink:0;cursor:pointer}
+.nav-links{display:flex;gap:18px;align-items:center}
+.nav-links a{font-size:14px;color:var(--text2);font-weight:500;transition:color .3s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-search{position:relative;flex:1;max-width:400px;margin-left:auto}
+.nav-search input{width:100%;padding:8px 16px 8px 40px;background:rgba(255,255,255,.08);border:1px solid transparent;border-radius:8px;font-size:14px;transition:border .3s,background .3s}
+.nav-search input:focus{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.12)}
+.nav-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.nav-profile{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff6b6b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;flex-shrink:0;transition:transform .3s,box-shadow .3s}
+.nav-profile:hover{transform:scale(1.1);box-shadow:0 0 20px rgba(229,9,20,.4)}
+.nav-hamburger{display:none;font-size:22px;color:var(--text);cursor:pointer}
+
+#search-dropdown{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:560px;max-width:95vw;max-height:70vh;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow-y:auto;z-index:999;display:none;box-shadow:var(--shadow)}
+#search-dropdown.show{display:block;animation:fadeDown .25s ease}
+.search-item{padding:14px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .2s}
+.search-item:hover{background:rgba(255,255,255,.05)}
+.search-item img{width:48px;height:32px;object-fit:cover;border-radius:4px}
+.search-item-info h4{font-size:14px;font-weight:600}
+.search-item-info p{font-size:12px;color:var(--text3)}
+.search-empty{padding:30px;text-align:center;color:var(--text3);font-size:14px}
+
+#hero{position:relative;width:100%;height:85vh;min-height:500px;max-height:800px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.2s}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.92) 0%,rgba(0,0,0,.6) 40%,rgba(0,0,0,.1) 70%,rgba(0,0,0,.4) 100%),linear-gradient(to top,#0a0a0a 0%,transparent 40%)}
+.hero-content{position:absolute;bottom:15%;left:48px;max-width:560px;z-index:2;animation:heroFadeIn 1s ease .3s both}
+.hero-badge{display:inline-block;padding:4px 12px;background:var(--accent);border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.hero-title{font-family:var(--font-head);font-size:52px;font-weight:900;line-height:1.05;margin-bottom:14px}
+.hero-desc{font-size:15px;color:var(--text2);margin-bottom:8px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero-meta{display:flex;gap:16px;align-items:center;margin-bottom:24px;font-size:13px;color:var(--text3);flex-wrap:wrap}
+.hero-meta span{display:flex;align-items:center;gap:5px}
+.hero-meta .difficulty{color:#46d369;font-weight:600}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{padding:12px 28px;background:var(--text);color:#000;font-weight:700;font-size:15px;border-radius:8px;display:flex;align-items:center;gap:8px;transition:background .3s,transform .2s}
+.btn-primary:hover{background:#ccc;transform:scale(1.03)}
+.btn-secondary{padding:12px 28px;background:rgba(109,109,110,.5);color:var(--text);font-weight:600;font-size:15px;border-radius:8px;display:flex;align-items:center;gap:8px;transition:background .3s,transform .2s}
+.btn-secondary:hover{background:rgba(109,109,110,.7);transform:scale(1.03)}
+.hero-progress{margin-top:20px}
+.hero-progress-bar{width:100%;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.hero-progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 1s ease}
+.hero-progress-text{font-size:12px;color:var(--text3);margin-top:6px}
+@keyframes heroFadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.content-section{padding:0 48px;margin-bottom:40px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-family:var(--font-head);font-size:22px;font-weight:700}
+.section-see-all{font-size:13px;color:var(--text3);transition:color .3s;cursor:pointer}
+.section-see-all:hover{color:var(--text)}
+.row-container{position:relative}
+.row-scroll{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 0 16px;scroll-behavior:smooth;scrollbar-width:none}
+.row-scroll::-webkit-scrollbar{display:none}
+.row-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;background:rgba(0,0,0,.7);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text);z-index:5;transition:background .3s,transform .3s,opacity .3s;opacity:0}
+.row-container:hover .row-arrow{opacity:1}
+.row-arrow:hover{background:rgba(0,0,0,.9);transform:translateY(-50%) scale(1.1)}
+.row-arrow.left{left:-8px}
+.row-arrow.right{right:-8px}
+
+.card{flex-shrink:0;width:240px;border-radius:var(--radius);overflow:hidden;background:var(--bg3);cursor:pointer;transition:transform .35s cubic-bezier(.25,.8,.25,1),box-shadow .35s;position:relative}
+.card:hover{transform:scale(1.08);box-shadow:0 16px 48px rgba(0,0,0,.6);z-index:10}
+.card-img{width:100%;height:140px;object-fit:cover;display:block;transition:filter .4s}
+.card:hover .card-img{filter:brightness(0.6)}
+.card-body{padding:12px 14px 14px}
+.card-title{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-desc{font-size:12px;color:var(--text3);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-footer{display:flex;justify-content:space-between;align-items:center}
+.card-meta{font-size:11px;color:var(--text3);display:flex;gap:8px}
+.card-diff{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:3px}
+.card-diff.beginner{background:rgba(70,211,105,.15);color:#46d369}
+.card-diff.intermediate{background:rgba(255,186,0,.15);color:#ffba00}
+.card-diff.advanced{background:rgba(229,9,20,.15);color:var(--accent)}
+.card-progress-mini{width:100%;height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:8px;overflow:hidden}
+.card-progress-mini-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 50%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;opacity:0;transition:opacity .35s}
+.card:hover .card-overlay{opacity:1}
+.card-overlay-btns{display:flex;gap:8px}
+.card-overlay-btn{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .3s}
+.card-overlay-btn:hover{border-color:var(--text);background:rgba(255,255,255,.1)}
+.card-overlay-btn.fav.active{color:var(--accent);border-color:var(--accent)}
+
+.game-card{flex-shrink:0;width:280px;height:160px;border-radius:var(--radius);overflow:hidden;position:relative;cursor:pointer;transition:transform .35s,box-shadow .35s}
+.game-card:hover{transform:scale(1.06);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.game-card-bg{position:absolute;inset:0}
+.game-card-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:linear-gradient(to top,rgba(0,0,0,.8),transparent)}
+.game-card-icon{font-size:28px;margin-bottom:6px}
+.game-card-name{font-family:var(--font-head);font-size:16px;font-weight:700}
+.game-card-meta{font-size:12px;color:var(--text3);margin-top:2px}
+
+.dashboard-section{padding:20px 48px 40px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.dash-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:transform .3s,box-shadow .3s}
+.dash-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dash-card-title{font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.dash-stat{font-family:var(--font-head);font-size:42px;font-weight:900;color:var(--text)}
+.dash-stat-label{font-size:13px;color:var(--text3);margin-top:2px}
+.dash-streak{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+.dash-streak-day{width:32px;height:32px;border-radius:6px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--text3)}
+.dash-streak-day.active{background:var(--accent);color:#fff}
+.dash-streak-day.today{border:2px solid var(--accent);color:var(--accent)}
+.heatmap-wrap{display:flex;gap:0}
+.heatmap-labels{display:flex;flex-direction:column;gap:3px;margin-right:6px;font-size:9px;color:var(--text3);justify-content:space-between;padding:1px 0}
+.heatmap-grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
+.heatmap-cell{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.04)}
+.heatmap-cell.l1{background:rgba(229,9,20,.15)}.heatmap-cell.l2{background:rgba(229,9,20,.3)}.heatmap-cell.l3{background:rgba(229,9,20,.5)}.heatmap-cell.l4{background:rgba(229,9,20,.75)}
+
+.achievements-grid{display:flex;flex-wrap:wrap;gap:14px;padding:0 48px 40px}
+.achievement{width:100px;padding:16px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);text-align:center;transition:transform .3s,border-color .3s}
+.achievement.unlocked{border-color:rgba(229,9,20,.4)}
+.achievement.unlocked .ach-icon{color:var(--accent)}
+.achievement:hover{transform:translateY(-3px)}
+.ach-icon{font-size:28px;color:var(--text3);margin-bottom:6px;transition:color .3s}
+.ach-name{font-size:10px;color:var(--text3);font-weight:600;line-height:1.3}
+
+.pomo-section{display:flex;flex-direction:column;align-items:center;padding:20px}
+.pomo-circle{position:relative;width:220px;height:220px;margin-bottom:24px}
+.pomo-circle svg{transform:rotate(-90deg)}
+.pomo-circle circle{fill:none;stroke-width:6}
+.pomo-circle .bg-ring{stroke:rgba(255,255,255,.06)}
+.pomo-circle .fg-ring{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.pomo-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-time-display{font-family:var(--font-head);font-size:48px;font-weight:900}
+.pomo-time-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.pomo-controls{display:flex;gap:12px}
+.pomo-btn{padding:10px 24px;border-radius:8px;font-weight:600;font-size:14px;transition:all .3s}
+.pomo-btn.start{background:var(--accent);color:#fff}
+.pomo-btn.start:hover{background:var(--accent-h)}
+.pomo-btn.reset{background:rgba(255,255,255,.08);color:var(--text2)}
+.pomo-btn.reset:hover{background:rgba(255,255,255,.15)}
+.pomo-sessions{margin-top:16px;font-size:13px;color:var(--text3)}
+.pomo-sessions span{color:var(--accent);font-weight:700}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;display:none;align-items:center;justify-content:center;animation:fadeIn .3s ease;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:900px;width:95%;max-height:90vh;overflow-y:auto;position:relative;animation:modalIn .35s ease}
+.modal-full{max-width:100%;width:100%;max-height:100vh;border-radius:0;height:100vh}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:10;transition:background .3s,transform .3s}
+.modal-close:hover{background:rgba(0,0,0,.9);transform:scale(1.1)}
+
+.note-viewer-header{padding:48px 48px 0;position:relative}
+.note-viewer-banner{width:100%;height:280px;object-fit:cover;border-radius:12px;margin-bottom:24px}
+.note-viewer-title{font-family:var(--font-head);font-size:36px;font-weight:900;margin-bottom:8px}
+.note-viewer-meta{display:flex;gap:16px;align-items:center;margin-bottom:16px;font-size:13px;color:var(--text3);flex-wrap:wrap}
+.note-viewer-actions{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.note-viewer-content{padding:0 48px 48px;font-size:15px;line-height:1.8;color:var(--text2)}
+.note-viewer-content h2{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);margin:28px 0 12px}
+.note-viewer-content h3{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--text);margin:20px 0 8px}
+.note-viewer-content p{margin-bottom:14px}
+.note-viewer-content ul,.note-viewer-content ol{margin:0 0 14px 20px}
+.note-viewer-content li{margin-bottom:6px}
+.note-viewer-content code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-size:13px;color:#e8a0ff}
+.note-viewer-content pre{background:var(--bg);padding:16px;border-radius:8px;overflow-x:auto;margin:14px 0;font-size:13px;line-height:1.6}
+.note-reading-bar{position:sticky;top:0;height:3px;background:rgba(255,255,255,.05);z-index:5}
+.note-reading-bar-fill{height:100%;background:var(--accent);transition:width .15s}
+
+.game-tabs{display:flex;gap:4px;padding:16px 24px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.game-tabs::-webkit-scrollbar{display:none}
+.game-tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;transition:all .3s;color:var(--text3)}
+.game-tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.game-tab.active{background:var(--accent);color:#fff}
+.game-area{padding:24px;min-height:400px;display:flex;flex-direction:column;align-items:center;outline:none}
+.game-header{display:flex;justify-content:space-between;width:100%;max-width:500px;margin-bottom:20px}
+.game-score{font-family:var(--font-head);font-size:20px;font-weight:700}
+.game-timer{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text3)}
+
+.sudoku-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);border-radius:8px;overflow:hidden;width:fit-content}
+.sudoku-cell{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:18px;font-weight:700;background:var(--bg2);cursor:pointer;transition:background .2s}
+.sudoku-cell.given{color:var(--text);cursor:default}
+.sudoku-cell.user{color:var(--accent)}
+.sudoku-cell.selected{background:rgba(229,9,20,.2)}
+.sudoku-cell.error{color:#ff4444;background:rgba(255,0,0,.08)}
+.sudoku-numpad{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.sudoku-num{width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.08);font-family:var(--font-head);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.sudoku-num:hover{background:rgba(255,255,255,.15)}
+
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:fit-content}
+.memory-card{width:70px;height:70px;perspective:600px;cursor:pointer}
+.memory-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.memory-card.flipped .memory-card-inner,.memory-card.matched .memory-card-inner{transform:rotateY(180deg)}
+.memory-card.matched{pointer-events:none}
+.memory-face{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
+.memory-front{background:linear-gradient(135deg,var(--bg4),var(--bg3));border:1px solid var(--border);font-size:20px;color:var(--text3)}
+.memory-back{background:var(--bg3);border:1px solid rgba(229,9,20,.3);transform:rotateY(180deg);font-size:28px}
+
+.typing-display{font-size:18px;line-height:2;max-width:600px;text-align:left;margin-bottom:24px;letter-spacing:.5px}
+.typing-char{transition:color .1s}
+.typing-char.correct{color:var(--text)}
+.typing-char.incorrect{color:var(--accent);text-decoration:underline}
+.typing-char.current{background:rgba(229,9,20,.2);border-radius:2px}
+.typing-char.pending{color:var(--text3)}
+.typing-input{width:600px;max-width:100%;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:16px;color:var(--text);margin-bottom:16px}
+.typing-input:focus{border-color:rgba(229,9,20,.4)}
+.typing-stats{display:flex;gap:24px;font-family:var(--font-head);font-size:18px;font-weight:700}
+
+.puzzle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:10px;width:fit-content}
+.puzzle-tile{width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:22px;font-weight:800;border-radius:8px;cursor:pointer;transition:all .15s;background:var(--bg3)}
+.puzzle-tile:not(.empty):hover{background:rgba(229,9,20,.2)}
+.puzzle-tile.empty{background:transparent;cursor:default}
+
+.math-problem{font-family:var(--font-head);font-size:48px;font-weight:900;margin-bottom:24px;min-height:70px;display:flex;align-items:center;justify-content:center}
+.math-input{width:200px;padding:12px;text-align:center;font-size:24px;font-family:var(--font-head);font-weight:700;background:var(--bg);border:2px solid var(--border);border-radius:10px;color:var(--text);margin-bottom:16px}
+.math-input:focus{border-color:var(--accent)}
+.math-feedback{font-size:18px;font-weight:700;min-height:28px;margin-bottom:12px;transition:all .3s}
+.math-feedback.correct{color:#46d369}
+.math-feedback.wrong{color:var(--accent)}
+
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;padding:24px}
+.profile-stat{text-align:center;padding:20px;background:var(--bg3);border-radius:var(--radius)}
+.profile-stat-num{font-family:var(--font-head);font-size:36px;font-weight:900}
+.profile-stat-label{font-size:12px;color:var(--text3);margin-top:4px}
+
+.my-notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:24px}
+.my-note-card{background:var(--bg3);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s}
+.my-note-card:hover{transform:translateY(-4px)}
+.my-note-card img{width:100%;height:100px;object-fit:cover}
+.my-note-card-body{padding:10px 12px}
+.my-note-card-body h4{font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-note-card-body p{font-size:11px;color:var(--text3)}
+
+.toast{position:fixed;bottom:30px;right:30px;padding:14px 24px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:500;z-index:9999;transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.25,.8,.25,1);display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{color:var(--accent)}
+
+#floating-quote{position:fixed;bottom:30px;left:30px;max-width:280px;padding:16px 20px;background:rgba(20,20,20,.92);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(10px);z-index:100;font-size:13px;color:var(--text2);font-style:italic;opacity:0;transform:translateY(20px);transition:all .6s;pointer-events:none}
+#floating-quote.show{opacity:1;transform:translateY(0)}
+#floating-quote .quote-author{display:block;margin-top:8px;font-style:normal;font-weight:600;color:var(--text3);font-size:11px}
+
+footer{padding:48px;border-top:1px solid var(--border);margin-top:40px;text-align:center}
+.footer-logo{font-family:var(--font-logo);font-size:32px;color:var(--accent);letter-spacing:3px;margin-bottom:12px}
+.footer-credit{font-size:14px;color:var(--text3)}
+.footer-credit strong{color:var(--text2);font-weight:600}
+.footer-links{display:flex;justify-content:center;gap:24px;margin-top:16px;flex-wrap:wrap}
+.footer-links a{font-size:13px;color:var(--text3);transition:color .3s}
+.footer-links a:hover{color:var(--text)}
+
+#particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+
+#mobile-menu{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;backdrop-filter:blur(10px)}
+#mobile-menu.show{display:flex}
+#mobile-menu a{font-family:var(--font-head);font-size:24px;font-weight:700;color:var(--text2);transition:color .3s}
+#mobile-menu a:hover{color:var(--text)}
+.mobile-close{position:absolute;top:20px;right:20px;font-size:28px;color:var(--text);cursor:pointer}
+
+.game-result{text-align:center;padding:20px}
+.game-result h3{font-family:var(--font-head);font-size:28px;font-weight:900;margin-bottom:8px}
+.game-result p{color:var(--text3);margin-bottom:20px}
+.game-result .final-score{font-family:var(--font-head);font-size:56px;font-weight:900;color:var(--accent);margin-bottom:20px}
+
+@media(max-width:768px){
+#navbar{padding:0 16px;gap:12px}
+.nav-links{display:none}
+.nav-hamburger{display:block}
+.nav-search{max-width:180px}
+.content-section{padding:0 16px;margin-bottom:28px}
+.section-title{font-size:18px}
+.card{width:170px}.card-img{height:105px}.card-desc{display:none}
+#hero{height:70vh;min-height:400px}
+.hero-content{left:16px;right:16px;max-width:none}
+.hero-title{font-size:32px}
+.dashboard-section{padding:16px}
+.achievements-grid{padding:0 16px 32px}
+.note-viewer-header{padding:24px 20px 0}
+.note-viewer-title{font-size:24px}
+.note-viewer-content{padding:0 20px 32px;font-size:14px}
+.game-card{width:220px;height:130px}
+.sudoku-cell{width:34px;height:34px;font-size:15px}
+.memory-card{width:58px;height:58px}
+.puzzle-tile{width:52px;height:52px;font-size:18px}
+.math-problem{font-size:36px}
+.typing-display{font-size:15px}
+#floating-quote{display:none}
+.modal{width:98%;max-height:95vh}
+.footer-links{gap:14px}
+}
+@media(max-width:480px){
+.card{width:145px}.card-img{height:88px}
+.game-card{width:190px;height:110px}
+.sudoku-cell{width:30px;height:30px;font-size:13px}
+.memory-card{width:50px;height:50px}
+.puzzle-tile{width:44px;height:44px;font-size:15px}
+.math-problem{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+<div class="loader-logo">STUDYFLIX</div>
+<div class="loader-bar"><div class="loader-bar-inner"></div></div>
+</div>
+
+<canvas id="particles-canvas"></canvas>
+<div id="floating-quote"></div>
+
+<nav id="navbar">
+<div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">STUDYFLIX</div>
+<div class="nav-links">
+<a href="#hero" class="active" data-nav>Home</a>
+<a href="#section-continue" data-nav>Continue Learning</a>
+<a href="#section-subjects" data-nav>Subjects</a>
+<a href="#section-games" data-nav>Brain Games</a>
+<a href="#" onclick="event.preventDefault();openMyNotes()">My Notes</a>
+<a href="#" onclick="event.preventDefault();openProfile()">Profile</a>
+</div>
+<div class="nav-search">
+<i class="fas fa-search"></i>
+<input type="text" id="search-input" placeholder="Search notes, subjects, games..." autocomplete="off" aria-label="Search">
+</div>
+<div class="nav-profile" onclick="openProfile()" aria-label="Profile">AK</div>
+<div class="nav-hamburger" onclick="document.getElementById('mobile-menu').classList.toggle('show')"><i class="fas fa-bars"></i></div>
+</nav>
+
+<div id="search-dropdown"></div>
+
+<div id="mobile-menu">
+<span class="mobile-close" onclick="document.getElementById('mobile-menu').classList.remove('show')"><i class="fas fa-times"></i></span>
+<a href="#hero" onclick="document.getElementById('mobile-menu').classList.remove('show')">Home</a>
+<a href="#section-continue" onclick="document.getElementById('mobile-menu').classList.remove('show')">Continue Learning</a>
+<a href="#section-subjects" onclick="document.getElementById('mobile-menu').classList.remove('show')">Subjects</a>
+<a href="#section-games" onclick="document.getElementById('mobile-menu').classList.remove('show')">Brain Games</a>
+<a href="#" onclick="event.preventDefault();openMyNotes();document.getElementById('mobile-menu').classList.remove('show')">My Notes</a>
+<a href="#" onclick="event.preventDefault();openProfile();document.getElementById('mobile-menu').classList.remove('show')">Profile</a>
+</div>
+
+<main id="main-content" style="position:relative;z-index:1">
+<section id="hero">
+<div class="hero-bg" id="hero-bg"></div>
+<div class="hero-overlay"></div>
+<div class="hero-content" id="hero-content"></div>
+</section>
+<div id="content-rows"></div>
+<section class="dashboard-section" id="section-dashboard">
+<div class="section-header"><h2 class="section-title">Daily Focus</h2></div>
+<div class="dashboard-grid" id="dashboard-grid"></div>
+</section>
+<section class="dashboard-section" id="section-stats">
+<div class="section-header"><h2 class="section-title">Study Statistics</h2></div>
+<div class="dashboard-grid" id="stats-grid"></div>
+</section>
+<section style="padding:20px 48px 0"><div class="section-header"><h2 class="section-title">Achievements</h2></div></section>
+<div class="achievements-grid" id="achievements-grid"></div>
+</main>
+
+<footer>
+<div class="footer-logo">STUDYFLIX</div>
+<p class="footer-credit">Developed by <strong>Arideep Kanshabanik</strong></p>
+<div class="footer-links">
+<a href="#hero">Home</a>
+<a href="#section-subjects">Subjects</a>
+<a href="#section-games">Brain Games</a>
+<a href="#section-dashboard">Focus</a>
+<a href="#section-stats">Statistics</a>
+</div>
+</footer>
+
+<div class="modal-overlay" id="note-modal">
+<div class="modal modal-full" id="note-modal-inner">
+<button class="modal-close" onclick="closeNoteViewer()" aria-label="Close"><i class="fas fa-times"></i></button>
+<div class="note-reading-bar"><div class="note-reading-bar-fill" id="note-reading-fill"></div></div>
+<div id="note-viewer-content"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="game-modal">
+<div class="modal" id="game-modal-inner">
+<button class="modal-close" onclick="closeGameModal()" aria-label="Close"><i class="fas fa-times"></i></button>
+<div class="game-tabs" id="game-tabs"></div>
+<div class="game-area" id="game-area" tabindex="0"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="mynotes-modal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('mynotes-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
+<div style="padding:24px 24px 0"><h2 style="font-family:var(--font-head);font-size:24px;font-weight:800">My Notes</h2></div>
+<div class="my-notes-grid" id="my-notes-grid"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="profile-modal">
+<div class="modal" style="max-width:600px">
+<button class="modal-close" onclick="closeModal('profile-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
+<div style="padding:24px 24px 0;text-align:center">
+<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff6b6b);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:28px;font-weight:900;margin:0 auto 12px">AK</div>
+<h2 style="font-family:var(--font-head);font-size:22px;font-weight:800">Arideep Kanshabanik</h2>
+<p style="font-size:13px;color:var(--text3);margin-top:4px">Premium Learner</p>
+</div>
+<div class="profile-grid" id="profile-grid"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-text"></span></div>
+
+<script>
+/* ============= DATA ============= */
+var NOTES=[
+{id:1,title:"Python Fundamentals",subject:"Programming",category:"programming",desc:"Master Python basics: variables, data types, control flow, functions, and OOP.",difficulty:"beginner",readTime:"20 min",img:"https://picsum.photos/seed/python1/400/225",content:"<h2>Python Fundamentals</h2><p>Python is a high-level, interpreted programming language known for its clean syntax and versatility. It is widely used in web development, data science, AI, automation, and more.</p><h3>Variables and Data Types</h3><p>Python is dynamically typed. You do not need to declare variable types explicitly.</p><pre>x = 42          # int\nname = \"Study\"  # str\npi = 3.14       # float\nactive = True   # bool\nitems = [1,2,3] # list</pre><h3>Control Flow</h3><p>Python uses indentation to define code blocks instead of curly braces.</p><pre>if score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n\nfor i in range(5):\n    print(i)</pre><h3>Functions</h3><p>Functions are defined using the <code>def</code> keyword. They support default arguments, *args, and **kwargs.</p><pre>def greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Student\"))</pre><h3>Object-Oriented Programming</h3><pre>class Student:\n    def __init__(self, name, grade):\n        self.name = name\n        self.grade = grade\n    def study(self):\n        return f\"{self.name} is studying.\"</pre><h3>Key Takeaways</h3><ul><li>Python emphasizes readability and simplicity</li><li>Dynamic typing offers flexibility but requires careful testing</li><li>Rich standard library reduces need for external packages</li><li>Perfect starting language for beginners</li></ul>"},
+{id:2,title:"JavaScript ES6+ Deep Dive",subject:"Programming",category:"programming",desc:"Modern JavaScript: arrow functions, destructuring, promises, async/await.",difficulty:"intermediate",readTime:"25 min",img:"https://picsum.photos/seed/js6/400/225",content:"<h2>JavaScript ES6+ Deep Dive</h2><p>ES6 and later versions introduced transformative features that made JavaScript more powerful and expressive.</p><h3>Arrow Functions</h3><pre>const add = (a, b) => a + b;\nconst square = n => n * n;</pre><h3>Destructuring Assignment</h3><pre>const { name, age } = person;\nconst [first, ...rest] = array;</pre><h3>Promises and Async/Await</h3><pre>async function fetchData(url) {\n    try {\n        const res = await fetch(url);\n        const data = await res.json();\n        return data;\n    } catch (err) {\n        console.error(err);\n    }\n}</pre><h3>Template Literals</h3><pre>const greeting = `Hello, ${name}!`</pre><h3>Modules</h3><pre>// export.js\nexport const PI = 3.14;\nexport default function main() {}\n\n// import.js\nimport main, { PI } from './export.js';</pre><h3>Key Concepts</h3><ul><li>Let and const provide block-scoped variables</li><li>Spread/rest operators simplify array/object manipulation</li><li>Map, Set for specialized collections</li><li>Symbol and Proxy for metaprogramming</li></ul>"},
+{id:3,title:"Data Structures & Algorithms",subject:"Programming",category:"programming",desc:"Essential DSA: arrays, linked lists, trees, graphs, sorting, searching.",difficulty:"intermediate",readTime:"30 min",img:"https://picsum.photos/seed/dsa2/400/225",content:"<h2>Data Structures & Algorithms</h2><p>Understanding data structures and algorithms is fundamental to writing efficient software and cracking coding interviews.</p><h3>Arrays</h3><p>Contiguous memory storage with O(1) random access. Use for indexed data.</p><h3>Linked Lists</h3><p>Nodes connected by pointers. O(1) insertion/deletion at known positions, O(n) access.</p><h3>Trees</h3><p>Hierarchical structure. Binary trees, BST, AVL, Red-Black trees.</p><h3>Hash Tables</h3><p>Key-value pairs with O(1) average lookup. Handle collisions with chaining or open addressing.</p><h3>Sorting Algorithms</h3><ul><li><strong>Quick Sort</strong> - O(n log n) avg, divide-and-conquer</li><li><strong>Merge Sort</strong> - O(n log n) guaranteed, stable</li><li><strong>Heap Sort</strong> - O(n log n), in-place</li></ul><h3>Searching</h3><ul><li><strong>Binary Search</strong> - O(log n) on sorted arrays</li><li><strong>BFS</strong> - Level-order traversal</li><li><strong>DFS</strong> - Depth-first traversal</li></ul>"},
+{id:4,title:"React.js Core Concepts",subject:"Programming",category:"programming",desc:"Component architecture, state management, hooks, and virtual DOM.",difficulty:"intermediate",readTime:"22 min",img:"https://picsum.photos/seed/react8/400/225",content:"<h2>React.js Core Concepts</h2><p>React is a declarative, component-based library for building user interfaces with a virtual DOM.</p><h3>Components</h3><pre>function Welcome({ name }) {\n    return &lt;h1&gt;Hello, {name}&lt;/h1&gt;;\n}</pre><h3>State and Hooks</h3><pre>function Counter() {\n    const [count, setCount] = useState(0);\n    useEffect(() => {\n        document.title = `Count: ${count}`;\n    }, [count]);\n    return &lt;button onClick={() => setCount(c => c+1)}&gt;\n        {count}\n    &lt;/button&gt;;\n}</pre><h3>Key Hooks</h3><ul><li><code>useState</code> - Local state management</li><li><code>useEffect</code> - Side effects</li><li><code>useContext</code> - Access context</li><li><code>useRef</code> - Mutable ref</li><li><code>useMemo</code> - Performance optimization</li></ul><h3>Virtual DOM</h3><p>React creates an in-memory representation of the real DOM. On state change, it diffs and applies minimal updates.</p>"},
+{id:5,title:"Git Version Control",subject:"Programming",category:"programming",desc:"Branching, merging, rebasing, and collaborative Git workflows.",difficulty:"beginner",readTime:"15 min",img:"https://picsum.photos/seed/git5/400/225",content:"<h2>Git Version Control</h2><p>Git is a distributed version control system that tracks changes in source code.</p><h3>Essential Commands</h3><pre>git init              # Initialize\ngit add .             # Stage changes\ngit commit -m \"msg\"   # Commit\ngit push origin main  # Push\ngit pull              # Pull</pre><h3>Branching</h3><pre>git branch feature-x\ngit checkout feature-x\ngit merge feature-x</pre><h3>Rebasing vs Merging</h3><p>Merge preserves history. Rebase rewrites for linear timeline. Use rebase for local, merge for shared branches.</p><h3>Best Practices</h3><ul><li>Commit often with meaningful messages</li><li>Use feature branches</li><li>Keep main deployable</li><li>Use .gitignore properly</li></ul>"},
+{id:6,title:"Network Security Fundamentals",subject:"Cybersecurity",category:"cybersecurity",desc:"Firewalls, IDS/IPS, VPNs, and network monitoring.",difficulty:"intermediate",readTime:"20 min",img:"https://picsum.photos/seed/netsec3/400/225",content:"<h2>Network Security Fundamentals</h2><p>Network security encompasses policies and practices to prevent unauthorized access to networks.</p><h3>Firewalls</h3><p>Filter traffic between networks based on rules. Types: packet-filtering, stateful, proxy, next-gen.</p><h3>Intrusion Detection Systems</h3><p><strong>IDS</strong> monitors for suspicious activity. <strong>IPS</strong> actively blocks threats. Methods: signature-based, anomaly-based.</p><h3>VPNs</h3><p>Encrypted tunnels over public networks. Protocols: IPsec, OpenVPN, WireGuard.</p><h3>Network Segmentation</h3><p>Divide into zones (DMZ, internal, restricted) to limit breach impact. Use VLANs and ACLs.</p><h3>Key Principles</h3><ul><li>Defense in depth</li><li>Least privilege</li><li>Zero Trust</li></ul>"},
+{id:7,title:"Ethical Hacking Basics",subject:"Cybersecurity",category:"cybersecurity",desc:"Reconnaissance, scanning, exploitation, and penetration testing.",difficulty:"advanced",readTime:"28 min",img:"https://picsum.photos/seed/hack7/400/225",content:"<h2>Ethical Hacking Basics</h2><p>Ethical hacking involves authorized attempts to bypass system security to find vulnerabilities.</p><h3>Methodology</h3><h3>1. Reconnaissance</h3><p>Passive: OSINT, WHOIS. Active: port scanning with Nmap.</p><h3>2. Scanning</h3><p>Vulnerability scanning with Nessus, OpenVAS.</p><h3>3. Exploitation</h3><p>Use Metasploit to exploit found vulnerabilities. Gain access, escalate privileges.</p><h3>4. Post-Exploitation</h3><p>Maintain access, pivot, extract data.</p><h3>5. Reporting</h3><p>Document findings with severity and remediation steps.</p><h3>Essential Tools</h3><ul><li>Nmap - Scanning</li><li>Metasploit - Exploitation</li><li>Burp Suite - Web testing</li><li>Wireshark - Packet analysis</li></ul>"},
+{id:8,title:"Cryptography Essentials",subject:"Cybersecurity",category:"cybersecurity",desc:"Symmetric, asymmetric encryption, hashing, digital signatures.",difficulty:"advanced",readTime:"25 min",img:"https://picsum.photos/seed/crypto9/400/225",content:"<h2>Cryptography Essentials</h2><p>Cryptography secures communication through encoding, ensuring confidentiality, integrity, and authenticity.</p><h3>Symmetric Encryption</h3><p>Same key for encryption and decryption. Fast, for bulk data. Algorithms: AES-256, ChaCha20.</p><h3>Asymmetric Encryption</h3><p>Public-private key pair. Slower but solves key distribution. Algorithms: RSA, ECC.</p><h3>Hashing</h3><p>One-way functions for integrity. Algorithms: SHA-256, bcrypt, Argon2.</p><h3>Digital Signatures</h3><p>Combine hashing with asymmetric encryption for non-repudiation.</p><h3>Key Takeaways</h3><ul><li>Never roll your own crypto</li><li>AES-256 is the gold standard</li><li>Always salt passwords before hashing</li><li>Key management is often harder than the crypto itself</li></ul>"},
+{id:9,title:"Web Application Security",subject:"Cybersecurity",category:"cybersecurity",desc:"OWASP Top 10: XSS, SQL injection, CSRF, and more.",difficulty:"intermediate",readTime:"22 min",img:"https://picsum.photos/seed/websec4/400/225",content:"<h2>Web Application Security</h2><p>Web apps are prime targets. Understanding common vulnerabilities is essential.</p><h3>SQL Injection</h3><p>Attacker injects malicious SQL through input. Prevention: parameterized queries, ORMs.</p><h3>Cross-Site Scripting (XSS)</h3><p>Injecting client-side scripts. Types: reflected, stored, DOM-based. Prevention: output encoding, CSP.</p><h3>Broken Authentication</h3><p>Weak passwords, session fixation. Prevention: MFA, secure sessions.</p><h3>Security Misconfiguration</h3><p>Default credentials, verbose errors. Prevention: hardening, scanning.</p><h3>Best Practices</h3><ul><li>Implement CSP headers</li><li>Use HTTPS with HSTS</li><li>Validate all user input</li><li>Keep dependencies updated</li></ul>"},
+{id:10,title:"Machine Learning Introduction",subject:"AI & ML",category:"aiml",desc:"Supervised, unsupervised, and reinforcement learning fundamentals.",difficulty:"beginner",readTime:"18 min",img:"https://picsum.photos/seed/ml10/400/225",content:"<h2>Machine Learning Introduction</h2><p>ML is a subset of AI where systems learn from data to make predictions.</p><h3>Supervised Learning</h3><p>Learns from labeled data. Classification and regression. Algorithms: Linear Regression, Decision Trees, SVM, Neural Networks.</p><h3>Unsupervised Learning</h3><p>Finds patterns in unlabeled data. Clustering, dimensionality reduction. Algorithms: K-Means, DBSCAN, Autoencoders.</p><h3>Reinforcement Learning</h3><p>Agent learns through environment interaction with rewards. Algorithms: Q-Learning, PPO, DQN.</p><h3>ML Pipeline</h3><ol><li>Data collection and cleaning</li><li>Feature engineering</li><li>Model selection and training</li><li>Evaluation</li><li>Deployment and monitoring</li></ol>"},
+{id:11,title:"Neural Networks Deep Dive",subject:"AI & ML",category:"aiml",desc:"Layers, activation functions, backpropagation, training techniques.",difficulty:"advanced",readTime:"30 min",img:"https://picsum.photos/seed/nn11/400/225",content:"<h2>Neural Networks Deep Dive</h2><p>Neural networks are computing systems inspired by biological neural networks.</p><h3>Architecture</h3><p>Input layer receives data. Hidden layers process features. Output layer produces predictions.</p><h3>Activation Functions</h3><ul><li><code>ReLU</code> - f(x) = max(0, x)</li><li><code>Sigmoid</code> - Outputs 0-1</li><li><code>Softmax</code> - Probability distribution</li><li><code>Tanh</code> - Outputs -1 to 1</li></ul><h3>Backpropagation</h3><p>Calculates gradient of loss using chain rule. Updates weights via gradient descent.</p><h3>Training Techniques</h3><ul><li>Batch normalization</li><li>Dropout - prevents overfitting</li><li>Learning rate scheduling</li><li>Gradient clipping</li></ul>"},
+{id:12,title:"Natural Language Processing",subject:"AI & ML",category:"aiml",desc:"Tokenization, embeddings, transformers, modern NLP.",difficulty:"advanced",readTime:"26 min",img:"https://picsum.photos/seed/nlp12/400/225",content:"<h2>Natural Language Processing</h2><p>NLP enables computers to understand and generate human language.</p><h3>Text Processing Pipeline</h3><ol><li>Tokenization</li><li>Lowercasing, stop word removal, stemming</li><li>Vectorization</li></ol><h3>Word Embeddings</h3><p><strong>Word2Vec</strong> - Captures semantic relationships. <strong>GloVe</strong> - Co-occurrence statistics. <strong>FastText</strong> - Subword info.</p><h3>Transformers</h3><p>Self-attention mechanism processing all tokens in parallel. Models: BERT, GPT, T5, LLaMA.</p><h3>Applications</h3><ul><li>Machine translation</li><li>Text generation</li><li>Sentiment analysis</li><li>Named entity recognition</li></ul>"},
+{id:13,title:"Computer Vision Basics",subject:"AI & ML",category:"aiml",desc:"Image processing, CNNs, object detection, segmentation.",difficulty:"intermediate",readTime:"24 min",img:"https://picsum.photos/seed/cv13/400/225",content:"<h2>Computer Vision Basics</h2><p>Computer vision enables machines to interpret visual information.</p><h3>Image Processing</h3><p>Images as pixel arrays. Operations: filtering, edge detection (Canny), thresholding.</p><h3>CNNs</h3><p>Convolutional layers extract features. Pooling reduces dimensions. Fully connected for classification.</p><h3>Object Detection</h3><p>Identify and localize objects. YOLO (real-time), Faster R-CNN (accuracy).</p><h3>Segmentation</h3><p>Pixel-level classification. Semantic, Instance, Panoptic. Models: U-Net, Mask R-CNN, SAM.</p>"},
+{id:14,title:"Linear Algebra Essentials",subject:"College Notes",category:"college",desc:"Vectors, matrices, determinants, eigenvalues.",difficulty:"beginner",readTime:"20 min",img:"https://picsum.photos/seed/linalg14/400/225",content:"<h2>Linear Algebra Essentials</h2><p>Linear algebra is the mathematical foundation for ML, graphics, and engineering.</p><h3>Vectors</h3><p>Magnitude and direction. Operations: addition, dot product, cross product.</p><h3>Matrices</h3><p>Rectangular arrays. Operations: multiplication, transpose, inverse.</p><h3>Determinants</h3><p>Scalar from square matrix. Indicates invertibility (det != 0).</p><h3>Eigenvalues</h3><p>If Av = lambda*v, lambda is eigenvalue, v is eigenvector. Used in PCA, quantum mechanics.</p>"},
+{id:15,title:"Calculus Fundamentals",subject:"College Notes",category:"college",desc:"Limits, derivatives, integrals, fundamental theorem.",difficulty:"beginner",readTime:"22 min",img:"https://picsum.photos/seed/calc15/400/225",content:"<h2>Calculus Fundamentals</h2><p>Calculus studies continuous change through differentiation and integration.</p><h3>Limits</h3><p>Foundation of calculus. lim(x->a) f(x) = L. L'Hopital's rule for indeterminate forms.</p><h3>Derivatives</h3><p>Rate of change. Rules: power, product, quotient, chain. Applications: optimization, related rates.</p><h3>Integrals</h3><p>Indefinite (antiderivative) and definite (area under curve). Techniques: substitution, parts.</p><h3>Fundamental Theorem</h3><p>Connects differentiation and integration: integral from a to b of f(x)dx = F(b) - F(a).</p>"},
+{id:16,title:"Digital Logic Design",subject:"College Notes",category:"college",desc:"Logic gates, Boolean algebra, flip-flops, sequential circuits.",difficulty:"intermediate",readTime:"18 min",img:"https://picsum.photos/seed/digital16/400/225",content:"<h2>Digital Logic Design</h2><p>Foundation of computer hardware dealing with binary values and logical operations.</p><h3>Logic Gates</h3><ul><li><strong>AND</strong> - Output 1 if all inputs 1</li><li><strong>OR</strong> - Output 1 if any input 1</li><li><strong>NOT</strong> - Inverts input</li><li><strong>NAND/NOR</strong> - Universal gates</li><li><strong>XOR</strong> - Output 1 if inputs differ</li></ul><h3>Boolean Algebra</h3><p>Laws: commutative, associative, distributive, De Morgan's. Karnaugh maps for simplification.</p><h3>Sequential Circuits</h3><p>Output depends on inputs AND previous states. Flip-flops: SR, D, JK, T. Counters, shift registers.</p>"},
+{id:17,title:"Operating Systems Concepts",subject:"College Notes",category:"college",desc:"Process management, memory, file systems, synchronization.",difficulty:"intermediate",readTime:"25 min",img:"https://picsum.photos/seed/os17/400/225",content:"<h2>Operating Systems Concepts</h2><p>An OS manages hardware resources and provides services for applications.</p><h3>Process Management</h3><p>States: new, ready, running, waiting, terminated. Scheduling: FCFS, SJF, Round Robin, Priority.</p><h3>Memory Management</h3><p>Paging, segmentation, virtual memory. Page replacement: LRU, FIFO. TLB for fast translation.</p><h3>File Systems</h3><p>FAT, ext4, NTFS, APFS. Directory structures: tree, acyclic graph.</p><h3>Synchronization</h3><p>Mutex locks, semaphores, monitors. Problems: producer-consumer, dining philosophers.</p>"},
+{id:18,title:"Coding Interview Patterns",subject:"Interview Prep",category:"interview",desc:"Two pointers, sliding window, binary search, DP.",difficulty:"intermediate",readTime:"28 min",img:"https://picsum.photos/seed/interview18/400/225",content:"<h2>Coding Interview Patterns</h2><p>Recognizing patterns helps solve a wide range of interview problems.</p><h3>Two Pointers</h3><p>Traverse from both ends or different speeds. Palindrome check, pair sum.</p><h3>Sliding Window</h3><p>Maintain adjustable window. Subarray problems, longest substring without repeats.</p><h3>Binary Search</h3><p>Halve search space. Rotated sorted array, square root, 2D matrix search.</p><h3>BFS/DFS</h3><p>BFS for shortest path. DFS for all paths, cycle detection, topological sort.</p><h3>Dynamic Programming</h3><p>Overlapping subproblems. Define state, find recurrence, base case, implement.</p>"},
+{id:19,title:"System Design Fundamentals",subject:"Interview Prep",category:"interview",desc:"Scalability, caching, load balancing, databases, queues.",difficulty:"advanced",readTime:"30 min",img:"https://picsum.photos/seed/sysdesign19/400/225",content:"<h2>System Design Fundamentals</h2><p>Design scalable, reliable, and maintainable systems.</p><h3>Scalability</h3><p>Vertical vs horizontal scaling. Use load balancers for horizontal.</p><h3>Caching</h3><p>Cache-aside, write-through, write-behind. Cache invalidation is hard.</p><h3>Databases</h3><p>SQL for structured data, ACID. NoSQL for flexibility, high throughput.</p><h3>Message Queues</h3><p>Kafka for streaming, RabbitMQ for tasks. Decouple services asynchronously.</p><h3>Design Framework</h3><ol><li>Understand requirements</li><li>High-level architecture</li><li>Dive deep into components</li><li>Identify bottlenecks</li><li>Summarize trade-offs</li></ol>"},
+{id:20,title:"Behavioral Interview Guide",subject:"Interview Prep",category:"interview",desc:"STAR method, common questions, impactful answers.",difficulty:"beginner",readTime:"15 min",img:"https://picsum.photos/seed/behavioral20/400/225",content:"<h2>Behavioral Interview Guide</h2><p>Assess how you handled past situations to predict future performance.</p><h3>STAR Method</h3><ul><li><strong>Situation</strong> - Set context</li><li><strong>Task</strong> - Your responsibility</li><li><strong>Action</strong> - What YOU did</li><li><strong>Result</strong> - Outcome, quantify</li></ul><h3>Common Questions</h3><ol><li>Tell me about a conflict at work.</li><li>Describe learning something quickly.</li><li>When did you fail and what did you learn?</li><li>How do you handle tight deadlines?</li></ol><h3>Pro Tips</h3><ul><li>Prepare 5-7 versatile stories</li><li>Keep answers 90-120 seconds</li><li>Emphasize YOUR contribution</li><li>Show growth in failure stories</li></ul>"},
+{id:21,title:"Pomodoro Technique Mastery",subject:"Productivity",category:"productivity",desc:"Time management through focused 25-minute work sessions.",difficulty:"beginner",readTime:"10 min",img:"https://picsum.photos/seed/pomo21/400/225",content:"<h2>Pomodoro Technique Mastery</h2><p>Time management method developed by Francesco Cirillo in the late 1980s.</p><h3>How It Works</h3><ol><li>Choose a task</li><li>Set timer for 25 minutes</li><li>Work with full focus</li><li>5-minute break when timer rings</li><li>After 4 Pomodoros, take a 15-30 minute break</li></ol><h3>Why It Works</h3><ul><li>Reduces procrastination</li><li>Creates urgency for focus</li><li>Prevents mental fatigue</li><li>Tracks actual time spent</li></ul><h3>Advanced Tips</h3><ul><li>Adjust intervals to your focus span</li><li>Log distractions during sessions</li><li>Combine with task prioritization</li></ul>"},
+{id:22,title:"Spaced Repetition Systems",subject:"Productivity",category:"productivity",desc:"Science-backed memory technique with optimized intervals.",difficulty:"beginner",readTime:"12 min",img:"https://picsum.photos/seed/spaced22/400/225",content:"<h2>Spaced Repetition Systems</h2><p>Learning technique with increasing intervals between reviews.</p><h3>The Science</h3><p>Based on the spacing effect - better retention when reviews are spread out. Exploits exponential memory decline refreshed by each review.</p><h3>The Algorithm</h3><p>SM-2: Rate difficulty 1-5 after each review. Easy items get longer intervals. Sequence: 1 day, 3 days, 7 days, 21 days, 60 days...</p><h3>Popular Tools</h3><ul><li><strong>Anki</strong> - Open-source, customizable</li><li><strong>Quizlet</strong> - User-friendly</li><li><strong>RemNote</strong> - Notes become flashcards</li></ul><h3>Best Practices</h3><ul><li>Create your own cards</li><li>One fact per card</li><li>Review daily</li><li>Use images and mnemonics</li></ul>"},
+{id:23,title:"Active Recall Strategies",subject:"Productivity",category:"productivity",desc:"Test yourself instead of re-reading for better retention.",difficulty:"beginner",readTime:"11 min",img:"https://picsum.photos/seed/recall23/400/225",content:"<h2>Active Recall Strategies</h2><p>Actively stimulating memory during learning rather than passive re-reading.</p><h3>Why Passive Study Fails</h3><p>Re-reading creates fluency illusion. Highlighting feels productive but has low retention. Brain consolidates during retrieval, not input.</p><h3>Techniques</h3><h3>1. Practice Testing</h3><p>Create mock exams, use flashcards. One of the most powerful techniques.</p><h3>2. Feynman Technique</h3><p>Explain concepts in simple language as if teaching someone with no background.</p><h3>3. Brain Dumps</h3><p>Write everything from memory, compare with notes.</p><h3>4. Question Generation</h3><p>Write potential exam questions after reading.</p><h3>Tips</h3><ul><li>Recall BEFORE checking notes</li><li>Make it challenging</li><li>Combine with spaced repetition</li><li>Focus on what you get wrong</li></ul>"}
+];
+
+var GAMES_DATA=[
+{id:"sudoku",name:"Sudoku",icon:"fas fa-th",desc:"Classic number puzzle",color:"linear-gradient(135deg,#1a1a2e,#16213e)"},
+{id:"memory",name:"Memory Match",icon:"fas fa-clone",desc:"Test your memory",color:"linear-gradient(135deg,#1a1a1a,#2d1b1b)"},
+{id:"typing",name:"Typing Speed Test",icon:"fas fa-keyboard",desc:"Measure your WPM",color:"linear-gradient(135deg,#1b2a1a,#1a1a2e)"},
+{id:"puzzle",name:"Number Puzzle",icon:"fas fa-puzzle-piece",desc:"Slide to solve",color:"linear-gradient(135deg,#2a1a2e,#1a1a1a)"},
+{id:"math",name:"Quick Math",icon:"fas fa-calculator",desc:"Race against time",color:"linear-gradient(135deg,#2e2a1a,#1a1a1a)"}
+];
+
+var QUOTES=[
+{text:"The capacity to learn is a gift; the ability to learn is a skill; the willingness to learn is a choice.",author:"Brian Herbert"},
+{text:"Education is not the filling of a pail, but the lighting of a fire.",author:"W.B. Yeats"},
+{text:"The more that you read, the more things you will know.",author:"Dr. Seuss"},
+{text:"Live as if you were to die tomorrow. Learn as if you were to live forever.",author:"Mahatma Gandhi"},
+{text:"An investment in knowledge pays the best interest.",author:"Benjamin Franklin"},
+{text:"The beautiful thing about learning is that nobody can take it away from you.",author:"B.B. King"},
+{text:"Study hard what interests you the most in the most undisciplined, irreverent and original manner possible.",author:"Richard Feynman"},
+{text:"Success is the sum of small efforts, repeated day in and day out.",author:"Robert Collier"}
+];
+
+var ROWS_CONFIG=[
+{id:"continue",title:"Continue Learning",filter:function(n){return getNoteProgress(n.id)>0&&getNoteProgress(n.id)<100}},
+{id:"subjects",title:"Trending Subjects",filter:function(n){return true},limit:10},
+{id:"programming",title:"Programming",filter:function(n){return n.category==="programming"}},
+{id:"cybersecurity",title:"Cybersecurity",filter:function(n){return n.category==="cybersecurity"}},
+{id:"aiml",title:"AI & Machine Learning",filter:function(n){return n.category==="aiml"}},
+{id:"college",title:"College Notes",filter:function(n){return n.category==="college"}},
+{id:"interview",title:"Interview Preparation",filter:function(n){return n.category==="interview"}},
+{id:"productivity",title:"Productivity",filter:function(n){return n.category==="productivity"}},
+{id:"games",title:"Brain Games",isGames:true},
+{id:"recommended",title:"Recommended For You",filter:function(n){return true},limit:8}
+];
+
+var ACHIEVEMENTS=[
+{id:"first_read",name:"First Step",icon:"fas fa-book-open"},
+{id:"ten_reads",name:"Bookworm",icon:"fas fa-graduation-cap"},
+{id:"all_games",name:"Game Master",icon:"fas fa-gamepad"},
+{id:"streak_3",name:"Consistent",icon:"fas fa-fire"},
+{id:"streak_7",name:"Dedicated",icon:"fas fa-bolt"},
+{id:"speed_60",name:"Speed Demon",icon:"fas fa-tachometer-alt"},
+{id:"sudoku_win",name:"Puzzle Mind",icon:"fas fa-brain"},
+{id:"pomo_5",name:"Focus Five",icon:"fas fa-clock"},
+{id:"saver",name:"Collector",icon:"fas fa-bookmark"},
+{id:"math_20",name:"Math Whiz",icon:"fas fa-plus-circle"},
+{id:"memory_perfect",name:"Perfect Memory",icon:"fas fa-star"},
+{id:"explorer",name:"Explorer",icon:"fas fa-compass"}
+];
+
+var MEMORY_SYMBOLS=["\uD83D\uDD25","\uD83D\uDC8E","\uD83C\uDFAF","\uD83D\uDE80","\uD83C\uDFB5","\u26A1","\uD83E\uDDE0","\uD83C\uDF1F"];
+
+var TYPING_TEXTS=[
+"The best way to predict the future is to invent it. Every great developer you know got there by solving problems they were unqualified to solve until they actually did it.",
+"Algorithms are the poetry of computation. A well designed algorithm can solve problems in milliseconds that would take a human a lifetime to complete manually.",
+"Machine learning is transforming every industry from healthcare to finance. Neural networks can now recognize images and understand speech with remarkable accuracy.",
+"Cybersecurity is not just a technical challenge but a human one. The most sophisticated firewall cannot protect against an employee who clicks a phishing link.",
+"The Pomodoro Technique changed how millions of people work. By breaking time into focused intervals you create urgency and maintain energy throughout the day."
+];
+
+var SUDOKU_PUZZLES=[
+{puzzle:[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9],solution:[5,3,4,6,7,8,9,1,2,6,7,2,1,9,5,3,4,8,1,9,8,3,4,2,5,6,7,8,5,9,7,6,1,4,2,3,4,2,6,8,5,3,7,9,1,7,1,3,9,2,4,8,5,6,9,6,1,5,3,7,2,8,4,2,8,7,4,1,9,6,3,5,3,4,5,2,8,6,1,7,9]},
+{puzzle:[0,0,0,2,6,0,7,0,1,6,8,0,0,7,0,0,9,0,1,9,0,0,0,4,5,0,0,8,2,0,1,0,0,0,4,0,0,0,4,6,0,2,9,0,0,0,0,5,0,0,0,3,0,2,8,0,0,9,3,0,0,0,5,0,0,8,0,9,0,0,5,0,0,0,1,0,0,0,3,0,6,0,0,5,4],solution:[4,3,5,2,6,9,7,8,1,6,8,2,5,7,1,4,9,3,1,9,7,8,3,4,5,6,2,8,2,6,1,9,5,3,4,7,3,7,4,6,8,2,9,1,5,9,5,1,7,4,3,6,2,8,5,1,9,3,6,2,8,7,4,9,6,3,4,8,9,2,1,5,7,5,6,7,4,1,3,9,6,3,7,2,8,5,4,6]},
+{puzzle:[2,0,0,0,8,0,3,0,0,0,6,0,0,7,0,0,8,4,0,3,0,5,0,0,2,0,9,0,0,0,0,0,0,0,0,0,0,0,0,3,0,2,0,0,0,0,0,0,0,0,0,0,0,0,6,4,0,0,0,0,0,0,0,0,7,0,0,2,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],solution:[2,1,9,4,8,6,3,5,7,5,6,8,9,7,3,1,8,4,4,3,7,5,1,8,2,6,9,1,7,2,6,4,9,8,3,5,8,9,5,3,2,1,7,4,6,3,4,6,8,5,7,9,1,2,6,4,1,7,3,2,8,5,9,9,8,3,1,6,5,4,7,2,7,2,4,8,9,1,6,9,3,5,5,1,6,2,8,4,9,7,3]}
+];
+
+/* ============= IN-MEMORY STATE (replaces localStorage) ============= */
+var state={
+  noteProgress:{},noteSaved:{},noteFav:{},recentlyViewed:[],
+  gameScores:{},studyDays:{},pomoSessions:0,totalStudyMin:0,
+  achievements:[],notesRead:0,gamesPlayed:[],categoriesViewed:{}
+};
+
+/* Mark today as studied on load */
+(function(){var today=new Date().toDateString();state.studyDays[today]=true;})();
+
+function getNoteProgress(id){return state.noteProgress[id]||0}
+function isNoteSaved(id){return !!state.noteSaved[id]}
+function isNoteFav(id){return !!state.noteFav[id]}
+
+/* ============= TOAST ============= */
+var toastTimer=null;
+function showToast(t){
+  var el=document.getElementById("toast");
+  document.getElementById("toast-text").textContent=t;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove("show")},2500);
+}
+
+/* ============= ACHIEVEMENTS ============= */
+function checkAchievement(id){
+  if(state.achievements.indexOf(id)===-1){
+    state.achievements.push(id);
+    showToast("Achievement Unlocked!");
+    renderAchievements();
+  }
+}
+
+/* ============= NAVBAR ============= */
+function initNavbar(){
+  window.addEventListener("scroll",function(){
+    document.getElementById("navbar").classList.toggle("scrolled",window.scrollY>50);
+  });
+}
+
+/* ============= SEARCH ============= */
+function initSearch(){
+  var input=document.getElementById("search-input");
+  var dropdown=document.getElementById("search-dropdown");
+  var db=null;
+  input.addEventListener("input",function(){
+    clearTimeout(db);
+    db=setTimeout(function(){
+      var q=input.value.trim().toLowerCase();
+      if(!q){dropdown.classList.remove("show");return;}
+      var r=[];
+      NOTES.forEach(function(n){if(n.title.toLowerCase().indexOf(q)!==-1||n.subject.toLowerCase().indexOf(q)!==-1||n.desc.toLowerCase().indexOf(q)!==-1)r.push({t:"note",d:n});});
+      GAMES_DATA.forEach(function(g){if(g.name.toLowerCase().indexOf(q)!==-1||g.desc.toLowerCase().indexOf(q)!==-1)r.push({t:"game",d:g});});
+      if(!r.length){dropdown.innerHTML='<div class="search-empty">No results found</div>';}
+      else{
+        dropdown.innerHTML=r.slice(0,8).map(function(x){
+          if(x.t==="note")return'<div class="search-item" onclick="openNoteViewer('+x.d.id+');document.getElementById(\'search-dropdown\').classList.remove(\'show\');document.getElementById(\'search-input\').value=\'\'"><img src="'+x.d.img+'" alt=""><div class="search-item-info"><h4>'+x.d.title+'</h4><p>'+x.d.subject+" &middot; "+x.d.readTime+'</p></div></div>';
+          return'<div class="search-item" onclick="openGameModal(\''+x.d.id+'\');document.getElementById(\'search-dropdown\').classList.remove(\'show\');document.getElementById(\'search-input\').value=\'\'"><div style="width:48px;height:32px;border-radius:4px;background:'+x.d.color+';display:flex;align-items:center;justify-content:center"><i class="'+x.d.icon+'" style="color:var(--text);font-size:14px"></i></div><div class="search-item-info"><h4>'+x.d.name+'</h4><p>Brain Game &middot; '+x.d.desc+'</p></div></div>';
+        }).join("");
+      }
+      dropdown.classList.add("show");
+    },200);
+  });
+  input.addEventListener("focus",function(){if(input.value.trim())input.dispatchEvent(new Event("input"));});
+  document.addEventListener("click",function(e){if(!e.target.closest(".nav-search")&&!e.target.closest("#search-dropdown"))dropdown.classList.remove("show");});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="/"&&document.activeElement.tagName!=="INPUT"&&document.activeElement.tagName!=="TEXTAREA"){e.preventDefault();input.focus();}
+    if(e.key==="Escape"){dropdown.classList.remove("show");input.blur();}
+  });
+}
+
+/* ============= HERO ============= */
+function initHero(){
+  var f=NOTES[Math.floor(Math.random()*NOTES.length)];
+  document.getElementById("hero-bg").style.backgroundImage="url("+f.img+")";
+  var p=getNoteProgress(f.id);
+  document.getElementById("hero-content").innerHTML=
+    '<div class="hero-badge">'+f.subject+'</div>'+
+    '<h1 class="hero-title">'+f.title+'</h1>'+
+    '<p class="hero-desc">'+f.desc+'</p>'+
+    '<div class="hero-meta"><span class="difficulty">'+f.difficulty+'</span><span><i class="far fa-clock"></i> '+f.readTime+'</span><span><i class="far fa-file-alt"></i> Study Notes</span></div>'+
+    '<div class="hero-buttons"><button class="btn-primary" onclick="openNoteViewer('+f.id+')"><i class="fas fa-play"></i> Continue Studying</button><button class="btn-secondary" onclick="toggleSave('+f.id+');initHero()"><i class="fas '+(isNoteSaved(f.id)?"fa-check-circle":"fa-plus")+'"></i> '+(isNoteSaved(f.id)?"Saved":"Add to Library")+'</button></div>'+
+    (p>0?'<div class="hero-progress"><div class="hero-progress-bar"><div class="hero-progress-fill" style="width:'+p+'%"></div></div><div class="hero-progress-text">'+p+"% completed</div></div>":"");
+}
+
+/* ============= ROWS ============= */
+function initRows(){
+  var c=document.getElementById("content-rows");var h="";
+  ROWS_CONFIG.forEach(function(row){
+    if(row.isGames){
+      h+='<section class="content-section" id="section-games"><div class="section-header"><h2 class="section-title">'+row.title+'</h2></div><div class="row-container"><button class="row-arrow left" onclick="scrollRow(this,-300)"><i class="fas fa-chevron-left"></i></button><div class="row-scroll">';
+      GAMES_DATA.forEach(function(g){h+='<div class="game-card" onclick="openGameModal(\''+g.id+'\')"><div class="game-card-bg" style="background:'+g.color+'"></div><div class="game-card-content"><div class="game-card-icon"><i class="'+g.icon+'"></i></div><div class="game-card-name">'+g.name+'</div><div class="game-card-meta">'+g.desc+(state.gameScores[g.id]?" &middot; Best: "+formatScore(g.id,state.gameScores[g.id]):"")+'</div></div></div>';});
+      h+='</div><button class="row-arrow right" onclick="scrollRow(this,300)"><i class="fas fa-chevron-right"></i></button></div></section>';
+    }else{
+      var items=NOTES.filter(row.filter);if(row.limit)items=items.slice(0,row.limit);if(!items.length)return;
+      var sid=row.id==="subjects"?"section-subjects":row.id==="continue"?"section-continue":"";
+      h+='<section class="content-section"'+(sid?' id="'+sid+'"':'')+'>'+
+        '<div class="section-header"><h2 class="section-title">'+row.title+'</h2></div>'+
+        '<div class="row-container"><button class="row-arrow left" onclick="scrollRow(this,-300)"><i class="fas fa-chevron-left"></i></button>'+
+        '<div class="row-scroll">';
+      items.forEach(function(n){h+=renderCard(n);});
+      h+='</div><button class="row-arrow right" onclick="scrollRow(this,300)"><i class="fas fa-chevron-right"></i></button></div></section>';
+    }
+  });
+  c.innerHTML=h;
+  initRowWheel();
+}
+
+function formatScore(gid,val){
+  if(gid==="sudoku")return Math.floor(val/60)+"m "+val%60+"s";
+  if(gid==="typing")return val+" WPM";
+  return val;
+}
+function renderCard(n){
+  var p=getNoteProgress(n.id),sv=isNoteSaved(n.id),fv=isNoteFav(n.id);
+  return'<div class="card" onclick="openNoteViewer('+n.id+')">'+
+    '<img class="card-img" src="'+n.img+'" alt="'+n.title+'" loading="lazy">'+
+    '<div class="card-body">'+
+      '<div class="card-title">'+n.title+'</div>'+
+      '<div class="card-desc">'+n.desc+'</div>'+
+      '<div class="card-footer"><span class="card-diff '+n.difficulty+'">'+n.difficulty+'</span>'+
+      '<div class="card-meta"><span><i class="far fa-clock"></i> '+n.readTime+'</span></div></div>'+
+      (p>0?'<div class="card-progress-mini"><div class="card-progress-mini-fill" style="width:'+p+'%"></div></div>':"")+
+    '</div>'+
+    '<div class="card-overlay"><div class="card-overlay-btns">'+
+      '<div class="card-overlay-btn" onclick="event.stopPropagation();openNoteViewer('+n.id+')" title="Open"><i class="fas fa-play"></i></div>'+
+      '<div class="card-overlay-btn'+(fv?" active fav":"")+'" onclick="event.stopPropagation();toggleFav('+n.id+')" title="Favorite"><i class="fas fa-heart"></i></div>'+
+      '<div class="card-overlay-btn" onclick="event.stopPropagation();toggleSave('+n.id+')" title="'+(sv?"Unsave":"Save")+'"><i class="fas '+(sv?"fa-check":"fa-plus")+'"></i></div>'+
+    '</div></div></div>';
+}
+
+function scrollRow(btn,amt){btn.parentElement.querySelector(".row-scroll").scrollBy({left:amt,behavior:"smooth"});}
+function initRowWheel(){
+  document.querySelectorAll(".row-scroll").forEach(function(r){
+    r.addEventListener("wheel",function(e){
+      if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();r.scrollBy({left:e.deltaY*2,behavior:"auto"});}
+    },{passive:false});
+  });
+}
+
+/* ============= NOTE VIEWER ============= */
+var currentNoteScrollHandler=null;
+function openNoteViewer(id){
+  var note=NOTES.find(function(n){return n.id===id;});if(!note)return;
+  state.recentlyViewed=state.recentlyViewed.filter(function(x){return x!==id;});
+  state.recentlyViewed.unshift(id);if(state.recentlyViewed.length>20)state.recentlyViewed=state.recentlyViewed.slice(0,20);
+  state.categoriesViewed[note.category]=true;
+  var p=getNoteProgress(id),sv=isNoteSaved(id),fv=isNoteFav(id);
+  document.getElementById("note-viewer-content").innerHTML=
+    '<div class="note-viewer-header">'+
+      '<img class="note-viewer-banner" src="'+note.img+'" alt="'+note.title+'">'+
+      '<h1 class="note-viewer-title">'+note.title+'</h1>'+
+      '<div class="note-viewer-meta"><span class="card-diff '+note.difficulty+'" style="font-size:12px">'+note.difficulty+'</span><span><i class="far fa-clock"></i> '+note.readTime+'</span><span><i class="fas fa-tag"></i> '+note.subject+'</span></div>'+
+      '<div class="note-viewer-actions">'+
+        '<button class="btn-primary" onclick="markComplete('+id+')"><i class="fas fa-check"></i> '+(p>=100?"Completed":"Mark Complete")+'</button>'+
+        '<button class="btn-secondary" onclick="toggleSave('+id+');openNoteViewer('+id+')"><i class="fas '+(sv?"fa-check-circle":"fa-plus")+'"></i> '+(sv?"Saved":"Save")+'</button>'+
+        '<button class="btn-secondary" onclick="toggleFav('+id+');openNoteViewer('+id+')"><i class="fas fa-heart" style="color:'+(fv?"var(--accent)":"inherit")+'"></i> '+(fv?"Favorited":"Favorite")+'</button>'+
+      '</div></div>'+
+      '<div class="note-viewer-content" id="note-scroll-area">'+note.content+"</div>";
+  document.getElementById("note-reading-fill").style.width=p+"%";
+  document.getElementById("note-modal").classList.add("show");
+  document.body.style.overflow="hidden";
+  var scrollArea=document.getElementById("note-scroll-area");
+  if(currentNoteScrollHandler)scrollArea.removeEventListener("scroll",currentNoteScrollHandler);
+  currentNoteScrollHandler=function(){
+    var st=scrollArea.scrollTop,sh=scrollArea.scrollHeight-scrollArea.clientHeight;
+    var pct=sh>0?Math.round(st/sh*100):0;
+    document.getElementById("note-reading-fill").style.width=pct+"%";
+    state.noteProgress[id]=Math.max(state.noteProgress[id]||0,pct);
+  };
+  scrollArea.addEventListener("scroll",currentNoteScrollHandler);
+  if(!p){
+    state.notesRead=(state.notesRead||0)+1;
+    checkAchievement("first_read");
+    if(state.notesRead>=10)checkAchievement("ten_reads");
+    if(Object.keys(state.categoriesViewed).length>=5)checkAchievement("explorer");
+  }
+}
+function closeNoteViewer(){document.getElementById("note-modal").classList.remove("show");document.body.style.overflow="";}
+function markComplete(id){state.noteProgress[id]=100;showToast("Marked as completed!");openNoteViewer(id);initRows();}
+function toggleSave(id){
+  state.noteSaved[id]=!state.noteSaved[id];
+  if(Object.keys(state.noteSaved).filter(function(k){return state.noteSaved[k];}).length>=5)checkAchievement("saver");
+  showToast(state.noteSaved[id]?"Saved to library":"Removed from library");
+  initRows();
+}
+function toggleFav(id){state.noteFav[id]=!state.noteFav[id];showToast(state.noteFav[id]?"Added to favorites":"Removed from favorites");initRows();}
+
+/* ============= MODALS ============= */
+function closeModal(id){document.getElementById(id).classList.remove("show");document.body.style.overflow="";}
+function openMyNotes(){
+  var saved=NOTES.filter(function(n){return state.noteSaved[n.id];});
+  var favs=NOTES.filter(function(n){return state.noteFav[n.id];});
+  var recent=state.recentlyViewed.map(function(id){return NOTES.find(function(n){return n.id===id;});}).filter(Boolean).slice(0,8);
+  var h="";
+  if(recent.length){
+    h+='<div style="padding:0 24px"><h3 style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text2)">Recently Viewed</h3></div>'+
+      '<div class="my-notes-grid">'+recent.map(function(n){return'<div class="my-note-card" onclick="closeModal(\'mynotes-modal\');openNoteViewer('+n.id+')"><img src="'+n.img+'" alt=""><div class="my-note-card-body"><h4>'+n.title+'</h4><p>'+n.subject+'</p></div></div>';}).join("")+"</div>";
+  }
+  if(favs.length){
+    h+='<div style="padding:20px 24px 0"><h3 style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text2)">Favorites</h3></div>'+
+      '<div class="my-notes-grid">'+favs.map(function(n){return'<div class="my-note-card" onclick="closeModal(\'mynotes-modal\');openNoteViewer('+n.id+')"><img src="'+n.img+'" alt=""><div class="my-note-card-body"><h4>'+n.title+'</h4><p>'+n.subject+'</p></div></div>';}).join("")+"</div>";
+  }
+  if(saved.length){
+    h+='<div style="padding:20px 24px 0"><h3 style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text2)">Saved Notes</h3></div>'+
+      '<div class="my-notes-grid">'+saved.map(function(n){return'<div class="my-note-card" onclick="closeModal(\'mynotes-modal\');openNoteViewer('+n.id+')"><img src="'+n.img+'" alt=""><div class="my-note-card-body"><h4>'+n.title+'</h4><p>'+n.subject+'</p></div></div>';}).join("")+"</div>";
+  }
+  if(!h)h='<div style="padding:40px;text-align:center;color:var(--text3)">No notes saved yet. Browse and save notes to see them here.</div>';
+  document.getElementById("my-notes-grid").innerHTML=h;
+  document.getElementById("mynotes-modal").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function openProfile(){
+  var completed=Object.keys(state.noteProgress).filter(function(k){return state.noteProgress[k]>=100;}).length;
+  var saved=Object.keys(state.noteSaved).filter(function(k){return state.noteSaved[k];}).length;
+  document.getElementById("profile-grid").innerHTML=
+    '<div class="profile-stat"><div class="profile-stat-num">'+(state.notesRead||0)+'</div><div class="profile-stat-label">Notes Read</div></div>'+
+    '<div class="profile-stat"><div class="profile-stat-num">'+completed+'</div><div class="profile-stat-label">Completed</div></div>'+
+    '<div class="profile-stat"><div class="profile-stat-num">'+saved+'</div><div class="profile-stat-label">Saved</div></div>'+
+    '<div class="profile-stat"><div class="profile-stat-num">'+(state.pomoSessions||0)+'</div><div class="profile-stat-label">Pomodoros</div></div>'+
+    '<div class="profile-stat"><div class="profile-stat-num">'+getStreak()+'</div><div class="profile-stat-label">Day Streak</div></div>'+
+    '<div class="profile-stat"><div class="profile-stat-num">'+state.achievements.length+'</div><div class="profile-stat-label">Achievements</div></div>';
+  document.getElementById("profile-modal").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+
+/* ============= GAME MODAL ============= */
+var currentGame="sudoku";
+var gameIntervals={};
+function openGameModal(gid){
+  currentGame=gid||"sudoku";
+  document.getElementById("game-tabs").innerHTML=GAMES_DATA.map(function(g){
+    return'<button class="game-tab'+(g.id===currentGame?" active":"")+'" onclick="switchGame(\''+g.id+'\')"><i class="'+g.icon+'"></i> '+g.name+"</button>";
+  }).join("");
+  renderGame();
+  document.getElementById("game-modal").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function switchGame(id){
+  clearGameIntervals();
+  currentGame=id;
+  document.querySelectorAll(".game-tab").forEach(function(t){
+    var n=GAMES_DATA.find(function(g){return g.id===id;});
+    t.classList.toggle("active",t.textContent.trim().indexOf(n.name)!==-1);
+  });
+  renderGame();
+}
+function closeGameModal(){
+  clearGameIntervals();
+  document.getElementById("game-modal").classList.remove("show");
+  document.body.style.overflow="";
+  initRows();
+}
+function clearGameIntervals(){for(var k in gameIntervals)clearInterval(gameIntervals[k]);gameIntervals={};}
+function renderGame(){
+  var area=document.getElementById("game-area");
+  area.innerHTML="";area.focus();
+  if(!state.gamesPlayed)state.gamesPlayed=[];
+  if(state.gamesPlayed.indexOf(currentGame)===-1){
+    state.gamesPlayed.push(currentGame);
+    if(state.gamesPlayed.length>=5)checkAchievement("all_games");
+  }
+  switch(currentGame){
+    case"sudoku":initSudoku(area);break;
+    case"memory":initMemory(area);break;
+    case"typing":initTyping(area);break;
+    case"puzzle":initPuzzle(area);break;
+    case"math":initMath(area);break;
+  }
+}
+
+/* --- SUDOKU --- */
+var sudokuState={};
+function initSudoku(area){
+  var pi=Math.floor(Math.random()*SUDOKU_PUZZLES.length);
+  var pz=SUDOKU_PUZZLES[pi];
+  sudokuState={puzzle:pz.puzzle.slice(),solution:pz.solution,orig:pz.puzzle.slice(),selected:null,start:Date.now(),errors:[]};
+  function render(){
+    area.innerHTML=
+      '<div class="game-header"><span class="game-score" id="sdk-timer">00:00</span><span class="game-timer" style="color:var(--accent)">'+sudokuState.errors.length+" errors</span></div>"+
+      '<div class="sudoku-grid" id="sdk-grid">'+
+        sudokuState.puzzle.map(function(v,i){
+          var giv=sudokuState.orig[i]!==0;
+          var err=sudokuState.errors.indexOf(i)!==-1;
+          var sel=sudokuState.selected===i;
+          return'<div class="sudoku-cell '+(giv?"given":"user")+(err?" error":"")+(sel?" selected":"")+'" data-i="'+i+'">'+(v||"")+"</div>";
+        }).join("")+
+      "</div>"+
+      '<div class="sudoku-numpad">'+
+        [1,2,3,4,5,6,7,8,9].map(function(n){return'<div class="sudoku-num" data-n="'+n+'">'+n+"</div>";}).join("")+
+        '<div class="sudoku-num" data-n="0" style="font-size:14px"><i class="fas fa-backspace"></i></div>'+
+      '</div>'+
+      '<div style="margin-top:16px;display:flex;gap:10px"><button class="pomo-btn start" id="sdk-check">Check Solution</button><button class="pomo-btn reset" id="sdk-new">New Puzzle</button></div>';
+    area.querySelectorAll(".sudoku-cell.user").forEach(function(c){
+      c.addEventListener("click",function(){sudokuState.selected=parseInt(c.dataset.i);render();});
+    });
+    area.querySelectorAll(".sudoku-num").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(sudokuState.selected===null)return;
+        var n=parseInt(b.dataset.n);
+        sudokuState.puzzle[sudokuState.selected]=n;
+        sudokuState.errors=sudokuState.errors.filter(function(e){return e!==sudokuState.selected;});
+        render();
+      });
+    });
+    document.getElementById("sdk-check").addEventListener("click",function(){
+      var ok=true,full=true;
+      for(var i=0;i<81;i++){
+        if(!sudokuState.puzzle[i]){full=false;ok=false;}
+        else if(sudokuState.puzzle[i]!==sudokuState.solution[i]){sudokuState.errors.push(i);ok=false;}
+      }
+      if(ok&&full){
+        clearInterval(gameIntervals.sdk);
+        var el=Math.floor((Date.now()-sudokuState.start)/1000);
+        if(!state.gameScores.sudoku||el<state.gameScores.sudoku){state.gameScores.sudoku=el;}
+        checkAchievement("sudoku_win");
+        area.innerHTML='<div class="game-result"><h3>Puzzle Solved!</h3><p>Completed in '+Math.floor(el/60)+"m "+el%60+'s</p><div class="final-score">'+Math.floor(el/60)+":"+String(el%60).padStart(2,"0")+'</div><button class="pomo-btn start" onclick="initSudoku(document.getElementById(\'game-area\'))">Play Again</button></div>';
+      }else{render();showToast(full?"Some cells are incorrect":"Fill all cells first");}
+    });
+    document.getElementById("sdk-new").addEventListener("click",function(){clearInterval(gameIntervals.sdk);initSudoku(area);});
+    area.onkeydown=function(e){
+      if(sudokuState.selected===null)return;
+      if(e.key>="1"&&e.key<="9"){sudokuState.puzzle[sudokuState.selected]=parseInt(e.key);sudokuState.errors=sudokuState.errors.filter(function(x){return x!==sudokuState.selected;});render();}
+      else if(e.key==="Backspace"||e.key==="Delete"){sudokuState.puzzle[sudokuState.selected]=0;render();}
+      else if(e.key==="ArrowRight"&&sudokuState.selected<80){sudokuState.selected++;render();}
+      else if(e.key==="ArrowLeft"&&sudokuState.selected>0){sudokuState.selected--;render();}
+      else if(e.key==="ArrowDown"&&sudokuState.selected<72){sudokuState.selected+=9;render();}
+      else if(e.key==="ArrowUp"&&sudokuState.selected>8){sudokuState.selected-=9;render();}
+    };
+  }
+  clearInterval(gameIntervals.sdk);
+  gameIntervals.sdk=setInterval(function(){
+    var el=Math.floor((Date.now()-sudokuState.start)/1000);
+    var t=document.getElementById("sdk-timer");
+    if(t)t.textContent=String(Math.floor(el/60)).padStart(2,"0")+":"+String(el%60).padStart(2,"0");
+  },1000);
+  render();
+}
+
+/* --- MEMORY --- */
+var memState={};
+function initMemory(area){
+  var syms=MEMORY_SYMBOLS.concat(MEMORY_SYMBOLS);
+  for(var i=syms.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=syms[i];syms[i]=syms[j];syms[j]=t;}
+  memState={cards:syms.map(function(s,i){return{sym:s,flip:false,match:false,i:i};}),flipped:[],moves:0,start:Date.now(),locked:false};
+  function render(){
+    area.innerHTML=
+      '<div class="game-header"><span class="game-score">Moves: '+memState.moves+'</span><span class="game-timer" id="mem-timer">00:00</span></div>'+
+      '<div class="memory-grid">'+
+        memState.cards.map(function(c,i){
+          return'<div class="memory-card'+(c.flip||c.match?" flipped":"")+(c.match?" matched":"")+'" data-i="'+i+'">'+
+            '<div class="memory-card-inner">'+
+              '<div class="memory-face memory-front"><i class="fas fa-question"></i></div>'+
+              '<div class="memory-face memory-back">'+c.sym+"</div>"+
+            "</div></div>";
+        }).join("")+
+      "</div>";
+    area.querySelectorAll(".memory-card:not(.matched)").forEach(function(c){
+      c.addEventListener("click",function(){
+        if(memState.locked)return;
+        var idx=parseInt(c.dataset.i);
+        var card=memState.cards[idx];
+        if(card.flip||card.match)return;
+        card.flip=true;memState.flipped.push(idx);render();
+        if(memState.flipped.length===2){
+          memState.moves++;memState.locked=true;
+          var a=memState.flipped[0],b=memState.flipped[1];
+          if(memState.cards[a].sym===memState.cards[b].sym){
+            memState.cards[a].match=true;memState.cards[b].match=true;
+            memState.flipped=[];memState.locked=false;render();
+            if(memState.cards.every(function(x){return x.match;})){
+              clearInterval(gameIntervals.mem);
+              var el=Math.floor((Date.now()-memState.start)/1000);
+              if(!state.gameScores.memory||memState.moves<state.gameScores.memory){state.gameScores.memory=memState.moves;}
+              if(memState.moves<=20)checkAchievement("memory_perfect");
+              setTimeout(function(){
+                area.innerHTML='<div class="game-result"><h3>All Matched!</h3><p>'+memState.moves+" moves in "+Math.floor(el/60)+"m "+el%60+'s</p><div class="final-score">'+memState.moves+'</div><button class="pomo-btn start" onclick="initMemory(document.getElementById(\'game-area\'))">Play Again</button></div>';
+              },500);
+            }
+          }else{
+            setTimeout(function(){
+              memState.cards[a].flip=false;memState.cards[b].flip=false;
+              memState.flipped=[];memState.locked=false;render();
+            },800);
+          }
+        }
+      });
+    });
+  }
+  clearInterval(gameIntervals.mem);
+  gameIntervals.mem=setInterval(function(){
+    var el=Math.floor((Date.now()-memState.start)/1000);
+    var t=document.getElementById("mem-timer");
+    if(t)t.textContent=String(Math.floor(el/60)).padStart(2,"0")+":"+String(el%60).padStart(2,"0");
+  },1000);
+  render();
+}
+
+/* --- TYPING --- */
+var typState={};
+function initTyping(area){
+  var text=TYPING_TEXTS[Math.floor(Math.random()*TYPING_TEXTS.length)];
+  typState={text:text,typed:"",start:null,done:false,wpm:0,errors:0};
+  function getAcc(){
+    if(!typState.typed.length)return 100;
+    var correct=0;
+    for(var i=0;i<typState.typed.length;i++){if(typState.typed[i]===typState.text[i])correct++;}
+    return Math.round(correct/typState.typed.length*100);
+  }
+  function render(){
+    var chars=typState.text.split("").map(function(c,i){
+      var cls="pending";
+      if(i<typState.typed.length){cls=typState.typed[i]===c?"correct":"incorrect";}
+      if(i===typState.typed.length)cls="current";
+      return'<span class="typing-char '+cls+'">'+c.replace(/ /g,"&nbsp;")+"</span>";
+    }).join("");
+    area.innerHTML=
+      '<div class="game-header"><span class="game-score" id="typ-wpm">0 WPM</span><span class="game-timer" id="typ-acc">100%</span></div>'+
+      '<div class="typing-display">'+chars+"</div>"+
+      (typState.done?
+        '<div class="game-result"><h3>Test Complete!</h3><p>Accuracy: '+getAcc()+'%</p><div class="final-score">'+typState.wpm+' WPM</div><button class="pomo-btn start" onclick="initTyping(document.getElementById(\'game-area\'))">Try Again</button></div>':
+        '<input class="typing-input" id="typ-input" placeholder="Start typing here..." autofocus>');
+    if(!typState.done){
+      var inp=document.getElementById("typ-input");
+      if(inp){
+        inp.addEventListener("input",function(){
+          if(!typState.start)typState.start=Date.now();
+          typState.typed=inp.value;
+          var wpmEl=document.getElementById("typ-wpm");
+          var accEl=document.getElementById("typ-acc");
+          if(wpmEl){var mins=(Date.now()-typState.start)/60000;if(mins>0)typState.wpm=Math.round((typState.typed.length/5)/mins);wpmEl.textContent=typState.wpm+" WPM";}
+          if(accEl)accEl.textContent=getAcc()+"%";
+          if(typState.typed.length>=typState.text.length){
+            typState.done=true;
+            if(!state.gameScores.typing||typState.wpm>state.gameScores.typing){state.gameScores.typing=typState.wpm;}
+            if(typState.wpm>=60)checkAchievement("speed_60");
+            render();
+          }
+        });
+      }
+    }
+  }
+  render();
+}
+
+/* --- PUZZLE --- */
+var puzState={};
+function initPuzzle(area){
+  var tiles=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+  var empty=15;
+  function getNeighbors(idx){var r=Math.floor(idx/4),c=idx%4,n=[];if(r>0)n.push(idx-4);if(r<3)n.push(idx+4);if(c>0)n.push(idx-1);if(c<3)n.push(idx+1);return n;}
+  for(var i=0;i<200;i++){var neighbors=getNeighbors(empty);var pick=neighbors[Math.floor(Math.random()*neighbors.length)];tiles[empty]=tiles[pick];tiles[pick]=0;empty=pick;}
+  puzState={tiles:tiles,empty:empty,moves:0,start:Date.now()};
+  function render(){
+    area.innerHTML=
+      '<div class="game-header"><span class="game-score">Moves: '+puzState.moves+'</span><span class="game-timer" id="puz-timer">00:00</span></div>'+
+      '<div class="puzzle-grid">'+
+        puzState.tiles.map(function(v,i){return'<div class="puzzle-tile'+(v===0?" empty":"")+'" data-i="'+i+'">'+(v||"")+"</div>";}).join("")+
+      "</div>"+
+      '<div style="margin-top:16px"><button class="pomo-btn reset" id="puz-new">New Game</button></div>';
+    area.querySelectorAll(".puzzle-tile:not(.empty)").forEach(function(t){
+      t.addEventListener("click",function(){
+        var idx=parseInt(t.dataset.i);
+        var nb=getNeighbors(idx);
+        if(nb.indexOf(puzState.empty)!==-1){
+          puzState.tiles[puzState.empty]=puzState.tiles[idx];
+          puzState.tiles[idx]=0;puzState.empty=idx;puzState.moves++;render();
+          var solved=true;
+          for(var k=0;k<15;k++){if(puzState.tiles[k]!==k+1){solved=false;break;}}
+          if(solved){
+            clearInterval(gameIntervals.puz);
+            var el=Math.floor((Date.now()-puzState.start)/1000);
+            if(!state.gameScores.puzzle||puzState.moves<state.gameScores.puzzle){state.gameScores.puzzle=puzState.moves;}
+            area.innerHTML='<div class="game-result"><h3>Puzzle Solved!</h3><p>'+puzState.moves+" moves in "+Math.floor(el/60)+"m "+el%60+'s</p><div class="final-score">'+puzState.moves+'</div><button class="pomo-btn start" onclick="initPuzzle(document.getElementById(\'game-area\'))">Play Again</button></div>';
+          }
+        }
+      });
+    });
+    document.getElementById("puz-new").addEventListener("click",function(){clearInterval(gameIntervals.puz);initPuzzle(area);});
+  }
+  clearInterval(gameIntervals.puz);
+  gameIntervals.puz=setInterval(function(){
+    var el=Math.floor((Date.now()-puzState.start)/1000);
+    var t=document.getElementById("puz-timer");
+    if(t)t.textContent=String(Math.floor(el/60)).padStart(2,"0")+":"+String(el%60).padStart(2,"0");
+  },1000);
+  render();
+}
+
+/* --- MATH --- */
+var mathState={};
+function initMath(area){
+  mathState={score:0,timeLeft:30,q:null};
+  function genQ(){
+    var ops=["+","-","\u00D7"];var op=ops[Math.floor(Math.random()*ops.length)];var a,b,ans;
+    if(op==="+"){a=Math.floor(Math.random()*50)+1;b=Math.floor(Math.random()*50)+1;ans=a+b;}
+    else if(op==="-"){a=Math.floor(Math.random()*50)+10;b=Math.floor(Math.random()*a)+1;ans=a-b;}
+    else{a=Math.floor(Math.random()*12)+1;b=Math.floor(Math.random()*12)+1;ans=a*b;}
+    return{text:a+" "+op+" "+b+" = ?",answer:ans};
+  }
+  function render(){
+    mathState.q=genQ();
+    area.innerHTML=
+      '<div class="game-header"><span class="game-score">Score: '+mathState.score+'</span><span class="game-timer" id="math-timer">'+mathState.timeLeft+"s</span></div>"+
+      '<div class="math-problem">'+mathState.q.text+'</div>'+
+      '<input class="math-input" id="math-inp" type="number" autofocus>'+
+      '<div class="math-feedback" id="math-fb"></div>'+
+      '<button class="pomo-btn reset" id="math-start">Start Game</button>';
+    document.getElementById("math-start").addEventListener("click",function(){
+      mathState.score=0;mathState.timeLeft=30;mathState.q=genQ();
+      area.innerHTML=
+        '<div class="game-header"><span class="game-score" id="math-score-disp">Score: 0</span><span class="game-timer" id="math-timer">30s</span></div>'+
+        '<div class="math-problem" id="math-q">'+mathState.q.text+'</div>'+
+        '<input class="math-input" id="math-inp" type="number" autofocus>'+
+        '<div class="math-feedback" id="math-fb"></div>';
+      var inp=document.getElementById("math-inp");
+      inp.focus();
+      inp.addEventListener("input",function(){
+        var val=parseInt(inp.value);if(isNaN(val))return;
+        var fb=document.getElementById("math-fb");
+        if(val===mathState.q.answer){
+          mathState.score++;
+          if(mathState.score>=20)checkAchievement("math_20");
+          mathState.q=genQ();
+          document.getElementById("math-q").textContent=mathState.q.text;
+          inp.value="";
+          fb.textContent="Correct!";fb.className="math-feedback correct";
+          setTimeout(function(){if(fb)fb.textContent="";},400);
+        }else{
+          fb.textContent="Wrong!";fb.className="math-feedback wrong";
+          inp.value="";
+          setTimeout(function(){if(fb)fb.textContent="";},400);
+        }
+        var sd=document.getElementById("math-score-disp");if(sd)sd.textContent="Score: "+mathState.score;
+      });
+      clearInterval(gameIntervals.math);
+      gameIntervals.math=setInterval(function(){
+        mathState.timeLeft--;
+        var t=document.getElementById("math-timer");if(t)t.textContent=mathState.timeLeft+"s";
+        if(mathState.timeLeft<=0){
+          clearInterval(gameIntervals.math);
+          if(!state.gameScores.math||mathState.score>state.gameScores.math){state.gameScores.math=mathState.score;}
+          area.innerHTML='<div class="game-result"><h3>Time Up!</h3><p>You scored '+mathState.score+' points</p><div class="final-score">'+mathState.score+'</div><button class="pomo-btn start" onclick="initMath(document.getElementById(\'game-area\'))">Play Again</button></div>';
+        }
+      },1000);
+    });
+  }
+  render();
+}
+
+/* ============= DASHBOARD ============= */
+function getStreak(){
+  var streak=0;var d=new Date();
+  while(true){if(state.studyDays[d.toDateString()]){streak++;d.setDate(d.getDate()-1);}else break;}
+  return streak;
+}
+
+function initDashboard(){
+  var streak=getStreak();
+  var days=["M","T","W","T","F","S","S"];
+  var streakHtml='<div class="dash-streak">';
+  for(var i=6;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var isToday=i===0;var isActive=!!state.studyDays[d.toDateString()];
+    streakHtml+='<div class="dash-streak-day'+(isActive?" active":"")+(isToday?" today":"")+'">'+days[d.getDay()]+"</div>";
+  }
+  streakHtml+="</div>";
+  var completed=Object.keys(state.noteProgress).filter(function(k){return state.noteProgress[k]>=100;}).length;
+  var gamesPlayed=state.gamesPlayed?state.gamesPlayed.length:0;
+  document.getElementById("dashboard-grid").innerHTML=
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-fire" style="color:var(--accent)"></i> Study Streak</div><div class="dash-stat">'+streak+'</div><div class="dash-stat-label">consecutive days</div>'+streakHtml+"</div>"+
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-clock" style="color:var(--accent)"></i> Pomodoro Timer</div><div class="pomo-section"><div class="pomo-circle"><svg width="220" height="220"><circle class="bg-ring" cx="110" cy="110" r="100"></circle><circle class="fg-ring" id="pomo-ring" cx="110" cy="110" r="100" stroke-dasharray="628.32" stroke-dashoffset="0"></circle></svg><div class="pomo-time"><div class="pomo-time-display" id="pomo-display">25:00</div><div class="pomo-time-label">Focus</div></div></div><div class="pomo-controls"><button class="pomo-btn start" id="pomo-start">Start</button><button class="pomo-btn reset" id="pomo-reset">Reset</button></div><div class="pomo-sessions">Sessions today: <span id="pomo-count">'+(state.pomoSessions||0)+'</span></div></div></div>'+
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-bullseye" style="color:var(--accent)"></i> Progress Overview</div>'+
+      '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Notes Completed</span><span>'+completed+"/"+NOTES.length+"</span></div><div style=\"height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden\"><div style=\"height:100%;background:var(--accent);border-radius:3px;width:"+Math.round(completed/NOTES.length*100)+'%"></div></div></div>'+
+      '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Games Played</span><span>'+gamesPlayed+"/5</span></div><div style=\"height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden\"><div style=\"height:100%;background:#46d369;border-radius:3px;width:"+Math.round(gamesPlayed/5*100)+'%"></div></div></div>'+
+      '<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Achievements</span><span>'+state.achievements.length+"/"+ACHIEVEMENTS.length+"</span></div><div style=\"height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden\"><div style=\"height:100%;background:#ffba00;border-radius:3px;width:"+Math.round(state.achievements.length/ACHIEVEMENTS.length*100)+'%"></div></div></div></div>';
+  initPomodoro();
+}
+
+var pomoState={running:false,timeLeft:25*60,total:25*60,mode:"work",interval:null};
+function initPomodoro(){
+  var startBtn=document.getElementById("pomo-start");
+  var resetBtn=document.getElementById("pomo-reset");
+  if(!startBtn)return;
+  startBtn.addEventListener("click",function(){
+    if(pomoState.running){
+      pomoState.running=false;clearInterval(pomoState.interval);startBtn.textContent="Resume";
+    }else{
+      pomoState.running=true;startBtn.textContent="Pause";
+      pomoState.interval=setInterval(function(){
+        pomoState.timeLeft--;updatePomoDisplay();
+        if(pomoState.timeLeft<=0){
+          clearInterval(pomoState.interval);pomoState.running=false;
+          if(pomoState.mode==="work"){
+            state.pomoSessions=(state.pomoSessions||0)+1;
+            if(state.pomoSessions>=5)checkAchievement("pomo_5");
+            var c=document.getElementById("pomo-count");if(c)c.textContent=state.pomoSessions;
+            showToast("Pomodoro complete! Take a break.");
+            pomoState.mode="break";pomoState.timeLeft=5*60;pomoState.total=5*60;
+          }else{
+            showToast("Break over! Time to focus.");
+            pomoState.mode="work";pomoState.timeLeft=25*60;pomoState.total=25*60;
+          }
+          startBtn.textContent="Start";updatePomoDisplay();
+        }
+      },1000);
+    }
+  });
+  resetBtn.addEventListener("click",function(){
+    clearInterval(pomoState.interval);pomoState.running=false;
+    pomoState.mode="work";pomoState.timeLeft=25*60;pomoState.total=25*60;
+    startBtn.textContent="Start";updatePomoDisplay();
+  });
+}
+function updatePomoDisplay(){
+  var d=document.getElementById("pomo-display");
+  var r=document.getElementById("pomo-ring");
+  var l=document.querySelector(".pomo-time-label");
+  if(d)d.textContent=String(Math.floor(pomoState.timeLeft/60)).padStart(2,"0")+":"+String(pomoState.timeLeft%60).padStart(2,"0");
+  if(r){var pct=1-pomoState.timeLeft/pomoState.total;r.setAttribute("stroke-dashoffset",String(628.32*pct));}
+  if(l)l.textContent=pomoState.mode==="work"?"Focus":"Break";
+}
+
+/* ============= STATS ============= */
+function initStats(){
+  var totalDays=Object.keys(state.studyDays).length;
+  var totalProgress=0;NOTES.forEach(function(n){totalProgress+=getNoteProgress(n.id);});
+  var avgProgress=NOTES.length?Math.round(totalProgress/NOTES.length):0;
+  var heatmapHtml='<div class="heatmap-wrap"><div class="heatmap-labels"><span>M</span><span>W</span><span>F</span><span>S</span></div><div class="heatmap-grid">';
+  for(var i=83;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var v=state.studyDays[d.toDateString()];
+    var cls="";
+    if(v)cls="l4";else{var r=Math.random();if(r<.15)cls="l2";else if(r<.3)cls="l1";}
+    heatmapHtml+='<div class="heatmap-cell '+cls+'" title="'+d.toDateString()+'"></div>';
+  }
+  heatmapHtml+="</div></div>";
+  document.getElementById("stats-grid").innerHTML=
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Active Days</div><div class="dash-stat">'+totalDays+'</div><div class="dash-stat-label">days studied</div>'+heatmapHtml+"</div>"+
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-chart-line" style="color:var(--accent)"></i> Average Progress</div><div class="dash-stat">'+avgProgress+'%</div><div class="dash-stat-label">across all notes</div><div style="margin-top:12px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--accent),#ff6b6b);border-radius:3px;width:'+avgProgress+'%"></div></div></div>'+
+    '<div class="dash-card"><div class="dash-card-title"><i class="fas fa-trophy" style="color:var(--accent)"></i> Game High Scores</div><div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">'+
+      GAMES_DATA.map(function(g){
+        var v=state.gameScores[g.id];
+        return'<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:var(--text2)">'+g.name+'</span><span style="color:'+(v?"var(--accent)":"var(--text3)")+';font-weight:700">'+(v?formatScore(g.id,v):"--")+"</span></div>";
+      }).join("")+
+    "</div></div>";
+}
+
+/* ============= ACHIEVEMENTS ============= */
+function renderAchievements(){
+  document.getElementById("achievements-grid").innerHTML=ACHIEVEMENTS.map(function(a){
+    var unlocked=state.achievements.indexOf(a.id)!==-1;
+    return'<div class="achievement'+(unlocked?" unlocked":"")+'"><div class="ach-icon"><i class="'+a.icon+'"></i></div><div class="ach-name">'+a.name+"</div></div>";
+  }).join("");
+}
+
+/* ============= PARTICLES ============= */
+function initParticles(){
+  var c=document.getElementById("particles-canvas");
+  var ctx=c.getContext("2d");
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener("resize",resize);
+  var particles=[];
+  for(var i=0;i<40;i++){particles.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.5+.5,dx:(Math.random()-.5)*.3,dy:(Math.random()-.5)*.3,o:Math.random()*.5+.1});}
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    particles.forEach(function(p){
+      ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.1,p.r),0,Math.PI*2);
+      ctx.fillStyle="rgba(229,9,20,"+p.o+")";ctx.fill();
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.x<0||p.x>c.width)p.dx*=-1;
+      if(p.y<0||p.y>c.height)p.dy*=-1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ============= FLOATING QUOTES ============= */
+function initQuotes(){
+  var el=document.getElementById("floating-quote");
+  var idx=0;
+  function show(){
+    var q=QUOTES[idx%QUOTES.length];
+    el.innerHTML='"'+q.text+'"<span class="quote-author">- '+q.author+"</span>";
+    el.classList.add("show");
+    setTimeout(function(){el.classList.remove("show");},6000);
+    idx++;
+  }
+  setTimeout(function(){show();setInterval(show,15000);},3000);
+}
+
+/* ============= INIT ============= */
+function init(){
+  initNavbar();
+  initSearch();
+  initHero();
+  initRows();
+  initDashboard();
+  initStats();
+  renderAchievements();
+  initParticles();
+  initQuotes();
+
+  /* Modal overlay click-to-close — must run after DOM is ready */
+  document.querySelectorAll(".modal-overlay").forEach(function(overlay){
+    overlay.addEventListener("click",function(e){
+      if(e.target===overlay){
+        overlay.classList.remove("show");
+        document.body.style.overflow="";
+        clearGameIntervals();
+      }
+    });
+  });
+
+  /* Hide loading screen */
+  setTimeout(function(){
+    document.getElementById("loading-screen").classList.add("hidden");
+  },2000);
+}
+
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
